@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>abstract thinking — notes on theoretical computer science and mathematics</title>
+<meta name="description" content="A blog by Thamaru Samaranayake about theoretical computer science and mathematics.">
+<script>
+try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}
+</script>
+<style>
+:root{
+  --bg:#fbf8f1; --ink:#4a4b4b; --muted:#85867f; --line:#e6e0d2;
+  --a1:#7cb078; --a2:#ffe588; /* green & yellow */
+  --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#232424; --ink:#ecebe6; --muted:#9a9b94; --line:#3a3b3b; color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#232424; --ink:#ecebe6; --muted:#9a9b94; --line:#3a3b3b; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:960px;margin:0 auto;padding:0 28px}
+
+/* header */
+header{display:flex;justify-content:space-between;align-items:center;padding:28px 0}
+.logo{font-family:var(--serif);font-size:1.1rem;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{width:12px;height:12px;border-radius:50%;background:var(--a1);display:inline-block}
+body{transition:background .35s,color .35s}
+.right{display:flex;align-items:center;gap:22px}
+.theme{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:border-color .2s,transform .4s}
+.theme:hover{border-color:var(--a1);transform:rotate(20deg)}
+.theme:focus-visible{outline:2px solid var(--a1);outline-offset:2px}
+.theme svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme .sun{display:none}
+:root[data-theme="dark"] .theme .sun{display:block}
+:root[data-theme="dark"] .theme .moon{display:none}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .theme .sun{display:block}
+  :root:not([data-theme="light"]) .theme .moon{display:none}
+}
+nav{display:flex;gap:26px;font-size:.92rem}
+nav a{text-decoration:none;color:var(--muted);transition:color .2s}
+nav a:hover{color:var(--ink)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center;padding:72px 0 88px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.6rem,6.5vw,4.6rem);line-height:1.05;margin:0 0 24px;letter-spacing:-.02em}
+h1 mark{background:linear-gradient(var(--a2),var(--a2)) 0 100%/100% .16em no-repeat;color:inherit;padding:0 .05em .06em}
+.lede{font-size:1.1rem;color:var(--muted);max-width:30ch;margin:0}
+
+/* the stack: three suspended ideas, the top one lifts on hover */
+.stack{position:relative;height:300px;max-width:340px;justify-self:center;width:100%}
+.card{position:absolute;left:0;right:0;height:96px;border-radius:16px;border:1.5px solid var(--ink);display:flex;align-items:center;padding:0 22px;font-family:var(--serif);font-style:italic;font-size:1.15rem;color:#4a4b4b;transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.c1{bottom:0;background:color-mix(in srgb,var(--a1) 55%,#fff)}
+.c2{bottom:70px;background:var(--a2)}
+.c3{bottom:140px;background:var(--a1)}
+.stack:hover .c3{transform:translateY(-26px) rotate(-2deg)}
+.stack:hover .c2{transform:translateY(-8px)}
+@media (prefers-reduced-motion:no-preference){
+  .c3{animation:bob 5s ease-in-out infinite}
+  .stack:hover .c3{animation:none}
+}
+@keyframes bob{50%{transform:translateY(-8px)}}
+
+/* sections */
+section{padding:56px 0;border-top:1px solid var(--line)}
+.label{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 28px}
+
+/* article placeholder */
+.post{display:grid;grid-template-columns:120px 1fr;gap:28px;padding:30px;border:1.5px dashed var(--line);border-radius:16px;transition:border-color .2s}
+.post:hover{border-color:var(--a1)}
+.date{font-size:.85rem;color:var(--muted)}
+.post h2{font-family:var(--serif);font-weight:400;font-size:1.7rem;margin:0 0 10px;line-height:1.25}
+.post p{margin:0 0 16px;color:var(--muted)}
+.tag{display:inline-block;font-size:.78rem;padding:3px 12px;border-radius:99px;background:var(--a2);color:#4a4b4b}
+.more{display:inline-block;margin-left:14px;font-size:.9rem;text-decoration:none;border-bottom:1.5px solid var(--a1)}
+
+/* topics */
+.topics{display:flex;flex-wrap:wrap;gap:12px;margin:0;padding:0;list-style:none}
+.topics li{font-family:var(--serif);font-size:1.25rem;padding:6px 20px;border:1.5px solid var(--line);border-radius:99px}
+.topics li:nth-child(3n+1):hover{border-color:var(--a1)}
+.topics li:nth-child(3n+2):hover{border-color:var(--a1)}
+.topics li:nth-child(3n):hover{border-color:var(--a2)}
+
+/* about */
+.about{display:grid;grid-template-columns:120px 1fr;gap:28px}
+.about p{margin:0 0 12px;max-width:56ch}
+.about strong{font-family:var(--serif);font-weight:400;font-size:1.3rem}
+.about small{color:var(--muted);display:block}
+
+/* footer */
+footer{padding:48px 0 56px;border-top:1px solid var(--line);font-size:.92rem;color:var(--muted)}
+.contact{display:flex;flex-wrap:wrap;gap:8px 32px;margin-bottom:24px}
+.contact a{text-decoration:none;border-bottom:1.5px solid transparent;transition:border-color .2s}
+.contact a:hover{border-color:var(--a1);color:var(--ink)}
+
+@media (max-width:720px){
+  .hero{grid-template-columns:1fr;padding:40px 0 56px}
+  .stack{height:260px}
+  .post,.about{grid-template-columns:1fr;gap:10px}
+  nav{gap:18px}
+}
+@media (max-width:560px){nav{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <a class="logo" href="#"><i></i>abstract thinking</a>
+    <div class="right">
+      <nav>
+        <a href="#writing">Writing</a>
+        <a href="#topics">Topics</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <button class="theme" id="theme" type="button" aria-label="Switch between light and dark mode">
+        <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <h1>Seeing the <mark>structure</mark> beneath the details.</h1>
+        <p class="lede">Notes on theoretical computer science and mathematics.</p>
+      </div>
+      <!-- Decorative: layers of abstraction, like a stack of suspended ideas -->
+      <div class="stack" aria-hidden="true">
+        <div class="card c3">abstraction</div>
+        <div class="card c2">pattern</div>
+        <div class="card c1">example</div>
+      </div>
+    </div>
+
+    <section id="writing">
+      <p class="label">Latest writing</p>
+
+      <!-- ===== FIRST ARTICLE PLACEHOLDER: replace the text below ===== -->
+      <article class="post">
+        <div class="date">Coming soon</div>
+        <div>
+          <h2>Your first article title goes here</h2>
+          <p>A short summary of the article, one or two sentences that tell the reader what they will understand by the end.</p>
+          <span class="tag">Topic</span>
+          <a class="more" href="#">Read article →</a>
+        </div>
+      </article>
+      <!-- ===== END PLACEHOLDER ===== -->
+    </section>
+
+    <section id="topics">
+      <p class="label">What I write about</p>
+      <ul class="topics">
+        <li>Computation</li><li>Algorithms</li><li>Discrete mathematics</li>
+        <li>Logic</li><li>Data structures</li><li>Proofs</li>
+      </ul>
+    </section>
+
+    <section id="about">
+      <p class="label">About</p>
+      <div class="about">
+        <div></div>
+        <div>
+          <p><strong>Thamaru Samaranayake</strong>
+            <small>Undergraduate, BSc (Hons) in Computer Science<br>Sri Lanka Institute of Information Technology</small></p>
+          <p>I write to understand ideas more deeply, by stripping a problem down until only its shape remains.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <div class="contact">
+      <a href="mailto:thamarusamaranayake@gmail.com">thamarusamaranayake@gmail.com</a>
+      <a href="mailto:it26100513@my.sliit.lk">it26100513@my.sliit.lk</a>
+      <a href="tel:+94712821309">+94 71 282 1309</a>
+    </div>
+    © 2026 Thamaru Samaranayake · abstract thinking
+  </footer>
+
+</div>
+<script>
+(function(){
+  var root=document.documentElement,btn=document.getElementById('theme');
+  function current(){
+    return root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  }
+  btn.addEventListener('click',function(){
+    var next=current()==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('theme',next)}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>
