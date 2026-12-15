@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Stack: A Structure Hidden in Everyday Thinking — abstract thinking</title>
+<meta name="description" content="How reading a book and evaluating nested functions reveal the same hidden structure: the stack, and its Last In, First Out rule.">
+<script>
+try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}
+</script>
+<style>
+:root{
+  --bg:#fbf8f1; --ink:#4a4b4b; --muted:#85867f; --line:#e6e0d2;
+  --a1:#7cb078; --a2:#ffe588;
+  --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#232424; --ink:#ecebe6; --muted:#9a9b94; --line:#3a3b3b; color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#232424; --ink:#ecebe6; --muted:#9a9b94; --line:#3a3b3b; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased;transition:background .35s,color .35s}
+a{color:inherit}
+.wrap{max-width:960px;margin:0 auto;padding:0 28px}
+.col{max-width:680px;margin:0 auto}
+
+/* header */
+header{display:flex;justify-content:space-between;align-items:center;padding:28px 0}
+.logo{font-family:var(--serif);font-size:1.1rem;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{width:12px;height:12px;border-radius:50%;background:var(--a1);display:inline-block}
+.right{display:flex;align-items:center;gap:22px}
+.theme{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:border-color .2s,transform .4s}
+.theme:hover{border-color:var(--a1);transform:rotate(20deg)}
+.theme:focus-visible{outline:2px solid var(--a1);outline-offset:2px}
+.theme svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme .sun{display:none}
+:root[data-theme="dark"] .theme .sun{display:block}
+:root[data-theme="dark"] .theme .moon{display:none}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .theme .sun{display:block}
+  :root:not([data-theme="light"]) .theme .moon{display:none}
+}
+nav{display:flex;gap:26px;font-size:.92rem}
+nav a{text-decoration:none;color:var(--muted);transition:color .2s}
+nav a:hover{color:var(--ink)}
+
+/* article head */
+.head{padding:56px 0 40px}
+.back{font-size:.9rem;color:var(--muted);text-decoration:none}
+.back:hover{color:var(--ink)}
+.tag{display:inline-block;font-size:.78rem;padding:3px 12px;border-radius:99px;background:var(--a2);color:#4a4b4b;margin:28px 0 18px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.2rem,5.5vw,3.5rem);line-height:1.1;letter-spacing:-.02em;margin:0 0 18px}
+.sub{font-family:var(--serif);font-size:1.25rem;color:var(--muted);margin:0 0 26px;font-style:italic}
+.meta{font-size:.88rem;color:var(--muted);padding-top:20px;border-top:1px solid var(--line)}
+.meta b{color:var(--ink);font-weight:600}
+
+/* prose */
+.eyebrow{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:64px 0 10px}
+h2{font-family:var(--serif);font-weight:400;font-size:1.9rem;line-height:1.2;margin:0 0 20px}
+.prose p{font-family:var(--serif);font-size:1.15rem;line-height:1.8;margin:0 0 1.2em}
+.prose em{font-style:italic}
+.fn{font-style:italic}
+.math{font-family:var(--serif);text-align:center;padding:26px 20px;margin:28px 0;border:1.5px solid var(--line);border-radius:16px}
+.math .big{font-size:clamp(1.4rem,4vw,2rem);margin-bottom:12px}
+.math .defs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 30px;color:var(--muted);font-size:1.1rem}
+.mark{background:linear-gradient(var(--a2),var(--a2)) 0 100%/100% .16em no-repeat;padding-bottom:.06em}
+
+/* sequences */
+.seqs{display:grid;gap:12px;margin:26px 0}
+.seq{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-family:var(--serif)}
+.seq .lab{width:84px;font-size:.9rem;color:var(--muted);font-family:var(--sans)}
+.chip{min-width:42px;height:42px;padding:0 12px;display:grid;place-items:center;border-radius:12px;border:1.5px solid var(--ink);font-style:italic;font-size:1.2rem;color:#4a4b4b}
+.seq.in .chip{background:color-mix(in srgb,var(--a1) 60%,#fff)}
+.seq.out .chip{background:var(--a2)}
+.arr{color:var(--muted)}
+
+.callout{margin:30px 0;padding:22px 26px;border-left:4px solid var(--a1);background:color-mix(in srgb,var(--a2) 22%,transparent);border-radius:0 14px 14px 0}
+.callout p{margin:0!important}
+
+/* figures */
+figure{margin:36px -60px}
+@media (max-width:860px){figure{margin:36px 0}}
+.frame{container-type:inline-size;border-radius:14px;overflow:hidden;border:1.5px solid var(--line)}
+.frame iframe{display:block;width:100%;height:calc(56.25cqw + 64px);border:0}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:12px;text-align:center}
+
+/* stack drawings */
+.card{width:120px;height:46px;border-radius:12px;border:1.5px solid var(--ink);display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:1.15rem;color:#4a4b4b;background:color-mix(in srgb,var(--a1) 60%,#fff);position:relative}
+.card.top{background:var(--a2)}
+.card.top::after{content:"← top";position:absolute;left:calc(100% + 10px);font:600 .8rem var(--sans);font-style:normal;color:var(--muted);white-space:nowrap}
+.growth{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:32px 20px;padding:30px 20px 24px;border:1.5px solid var(--line);border-radius:16px}
+.gcol{display:flex;flex-direction:column;align-items:center}
+.stk{display:flex;flex-direction:column-reverse;gap:6px;min-height:290px;justify-content:flex-start;padding-bottom:10px;border-bottom:2.5px solid var(--ink);width:150px;align-items:flex-start;padding-left:0}
+.stk .card{margin-left:0}
+.gcol .cap{margin-top:12px;font-family:var(--serif);font-style:italic}
+.gcol .cap small{display:block;font:.78rem var(--sans);color:var(--muted);font-style:normal}
+
+/* interactive demo */
+.demo{border:1.5px solid var(--line);border-radius:16px;padding:26px}
+.demo-grid{display:grid;grid-template-columns:200px 1fr;gap:30px;align-items:end}
+.dstk{display:flex;flex-direction:column-reverse;gap:6px;min-height:300px;border-bottom:2.5px solid var(--ink);padding-bottom:10px;width:150px}
+.dstk .card{animation:in .4s cubic-bezier(.3,1.4,.5,1)}
+.dstk .card.leaving{animation:out .35s ease forwards}
+.dstk .card small{position:absolute;left:calc(100% + 10px);font:.78rem var(--sans);font-style:normal;color:var(--muted);white-space:nowrap}
+.dstk .card.top::after{content:none}
+.dstk .card.top small{color:var(--ink);font-weight:600}
+@keyframes in{from{opacity:0;transform:translateY(-26px)}}
+@keyframes out{to{opacity:0;transform:translateY(-30px)}}
+.btns{display:flex;gap:10px;margin-bottom:20px}
+.btns button{font:600 .92rem var(--sans);padding:9px 20px;border-radius:99px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;transition:background .2s}
+.btns button:hover:not(:disabled){background:var(--a2);color:#4a4b4b}
+.btns button:disabled{opacity:.35;cursor:default}
+.btns button:focus-visible{outline:2px solid var(--a1);outline-offset:2px}
+#msg{min-height:3.2em;font-family:var(--serif);font-size:1.05rem;margin:0 0 16px}
+.log{font-size:.9rem;color:var(--muted);font-family:var(--sans);line-height:2}
+.log b{color:var(--ink);font-weight:600;font-family:var(--serif);font-style:italic}
+@media (max-width:640px){.demo-grid{grid-template-columns:1fr}.dstk{margin:0 auto}}
+
+/* footer */
+footer{margin-top:90px;padding:48px 0 56px;border-top:1px solid var(--line);font-size:.92rem;color:var(--muted)}
+.contact{display:flex;flex-wrap:wrap;gap:8px 32px;margin-bottom:24px}
+.contact a{text-decoration:none;border-bottom:1.5px solid transparent;transition:border-color .2s}
+.contact a:hover{border-color:var(--a1);color:var(--ink)}
+@media (max-width:560px){nav{display:none}}
+@media (prefers-reduced-motion:reduce){.dstk .card,.dstk .card.leaving{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <a class="logo" href="index.html"><i></i>abstract thinking</a>
+  <div class="right">
+    <nav>
+      <a href="index.html#writing">Writing</a>
+      <a href="index.html#topics">Topics</a>
+      <a href="index.html#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="theme" id="theme" type="button" aria-label="Switch between light and dark mode">
+      <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+<article>
+  <div class="col head">
+    <a class="back" href="index.html">← All writing</a><br>
+    <span class="tag">Data Structures</span>
+    <h1>The Stack: A Structure Hidden in Everyday Thinking</h1>
+    <p class="sub">Two ordinary situations, one hidden rule.</p>
+    <div class="meta"><b>Thamaru Samaranayake</b> · December 2026 · 7 min read</div>
+  </div>
+
+  <div class="col prose">
+
+    <!-- SCENARIO 1 -->
+    <div class="eyebrow">Scenario 1</div>
+    <h2>Reading a book</h2>
+    <p>Imagine you are reading a book. You encounter an unfamiliar concept, so you temporarily stop reading and investigate it. While investigating that concept, you encounter another unfamiliar concept. This continues until you understand a concept. Then you return to the previous one, and so on.</p>
+  </div>
+
+  <figure>
+    <div class="frame"><iframe src="curiosity-stack.html" title="Animation: curiosity as a stack" loading="lazy"></iframe></div>
+    <figcaption>Animation 1 · Nested curiosity. Use Replay to watch again.</figcaption>
+  </figure>
+
+  <div class="col prose">
+
+    <!-- SCENARIO 2 -->
+    <div class="eyebrow">Scenario 2</div>
+    <h2>Nested functions</h2>
+    <p>Now find the value of the expression below, when <em>x</em> = 5.</p>
+    <div class="math">
+      <div class="big"><span class="fn">F</span>(<span class="fn">g</span>(<span class="fn">h</span>(x) + 3) − 5)</div>
+      <div class="defs"><span><span class="fn">F</span>(x) = 2x</span><span><span class="fn">g</span>(x) = x − 5</span><span><span class="fn">h</span>(x) = x − 2</span></div>
+    </div>
+  </div>
+
+  <figure>
+    <div class="frame"><iframe src="nested-functions-stack.html" title="Animation: evaluating nested functions" loading="lazy"></iframe></div>
+    <figcaption>Animation 2 · Evaluating F(g(h(5) + 3) − 5) with pending computations.</figcaption>
+  </figure>
+
+  <div class="col prose">
+    <p>Pay attention to the procedure you followed while solving it. Did you follow the same procedure as in the animation? Each function was waiting for the result of the one inside it, and the innermost function was the first to finish.</p>
+
+    <!-- ONE MODEL -->
+    <div class="eyebrow">One model</div>
+    <h2>Narrowing both analogies down</h2>
+    <p>Let’s reduce each analogy to one model with three elements: A, B and C. To do A, you need to do B before A. To do B, you need to do C before B.</p>
+    <div class="seqs">
+      <div class="seq in"><span class="lab">S<sub>1</sub> (in)</span><span class="chip">A</span><span class="arr">→</span><span class="chip">B</span><span class="arr">→</span><span class="chip">C</span></div>
+      <div class="seq out"><span class="lab">S<sub>2</sub> (out)</span><span class="chip">C</span><span class="arr">→</span><span class="chip">B</span><span class="arr">→</span><span class="chip">A</span></div>
+    </div>
+    <p>After completing C, you need to return to B. After completing B, you need to return to A.</p>
+    <p>We pause A to work on B, then pause B to work on C. When C is complete, which task can we resume? B, the one we paused most recently. Once B is complete, we return to A. Each time, we take the newest item that is still waiting.</p>
+    <div class="callout"><p>That rule is <span class="mark"><strong>last in, first out</strong></span>, or <strong>LIFO</strong>. Keep in mind that we derived this principle from that specific behavior.</p></div>
+
+    <!-- NAMING -->
+    <h2>Calling it a stack</h2>
+    <p>When data comes into the context as the elements of those sequences, we call the overall structure a <strong>stack</strong>. Notice that those sequences are linear, so a stack is a <em>linear data structure</em>.</p>
+
+    <!-- GROWING -->
+    <div class="eyebrow">Growing the problem</div>
+    <h2>What if the inner term is a function too?</h2>
+    <p>In the function analogy, look at <span class="fn">h</span>(x). The x inside it can itself be another function of x. Let’s denote it <span class="fn">d</span>(x). Our expression becomes</p>
+    <div class="math"><div class="big" style="margin:0"><span class="fn">F</span>(<span class="fn">g</span>(<span class="fn">h</span>(<span class="fn">d</span>(x)) + 3) − 5)</div></div>
+    <p><span class="fn">d</span>(x) must be evaluated before <span class="fn">h</span>(x). Mapped to our model, the sequence becomes A, B, C, D.</p>
+    <p>Inside <span class="fn">d</span>(x) there could be yet another function of x. Call it <span class="fn">e</span>(x). Now the expression is</p>
+    <div class="math"><div class="big" style="margin:0"><span class="fn">F</span>(<span class="fn">g</span>(<span class="fn">h</span>(<span class="fn">d</span>(<span class="fn">e</span>(x))) + 3) − 5)</div></div>
+    <p>and <span class="fn">e</span>(x) must be evaluated before <span class="fn">d</span>(x). The sequence becomes A, B, C, D, E.</p>
+  </div>
+
+  <figure>
+    <div class="growth">
+      <div class="gcol"><div class="stk"><div class="card">A</div><div class="card">B</div><div class="card top">C</div></div><div class="cap">A, B, C<small>3 pending</small></div></div>
+      <div class="gcol"><div class="stk"><div class="card">A</div><div class="card">B</div><div class="card">C</div><div class="card top">D</div></div><div class="cap">A, B, C, D<small>4 pending</small></div></div>
+      <div class="gcol"><div class="stk"><div class="card">A</div><div class="card">B</div><div class="card">C</div><div class="card">D</div><div class="card top">E</div></div><div class="cap">A, B, C, D, E<small>5 pending</small></div></div>
+    </div>
+    <figcaption>Figure 1 · The bottom end stays fixed at A. Only the top moves.</figcaption>
+  </figure>
+
+  <div class="col prose">
+    <p>Have you realized that we add elements to the sequence by placing the new term next to the last one we added? Can’t we do it the other way around? We can. But our goal is to solve F(x). If we solve F(x) and then use it to solve another function (that is, adding elements at the other end), that is out of our scope. So, in this kind of problem, we always add elements next to the last term we added.</p>
+    <p>Hence there is a fixed end at A, and the top moves as we add or remove items.</p>
+
+    <!-- REMOVING -->
+    <div class="eyebrow">Resolving</div>
+    <h2>Removing items in the order of S<sub>2</sub></h2>
+    <p>Removing an item means evaluating an inner function and applying its value to the outer function. The inner function then no longer exists. Try it yourself: push the pending computations one by one, then pop them.</p>
+  </div>
+
+  <figure>
+    <div class="demo">
+      <div class="btns">
+        <button id="push" type="button">Push</button>
+        <button id="pop" type="button">Pop</button>
+        <button id="reset" type="button">Reset</button>
+      </div>
+      <div class="demo-grid">
+        <div class="dstk" id="dstk" aria-live="polite"></div>
+        <div>
+          <p id="msg">Press Push to add the first pending computation.</p>
+          <div class="log">Order added: <b id="added">—</b><br>Order removed: <b id="removed">—</b></div>
+        </div>
+      </div>
+    </div>
+    <figcaption>Figure 2 · Try it: items are only ever added to, or removed from, the top.</figcaption>
+  </figure>
+
+  <div class="col prose">
+    <div class="callout"><p>A stack lets us add and remove items at the same end, called the <span class="mark"><strong>top</strong></span>.</p></div>
+  </div>
+</article>
+</main>
+
+<footer id="contact">
+  <div class="contact">
+    <a href="mailto:thamarusamaranayake@gmail.com">thamarusamaranayake@gmail.com</a>
+    <a href="mailto:it26100513@my.sliit.lk">it26100513@my.sliit.lk</a>
+    <a href="tel:+94712821309">+94 71 282 1309</a>
+  </div>
+  © 2026 Thamaru Samaranayake · abstract thinking
+</footer>
+</div>
+
+<script>
+(function(){
+  /* theme toggle */
+  var root=document.documentElement;
+  document.getElementById('theme').addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    var next=cur==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('theme',next)}catch(e){}
+  });
+
+  /* stack demo */
+  var items=[['A','F( ? − 5 )'],['B','g( ? + 3 )'],['C','h( ? )'],['D','d( ? )'],['E','e( x )']];
+  var stack=[],added=[],removed=[];
+  var el=document.getElementById('dstk'),msg=document.getElementById('msg'),
+      push=document.getElementById('push'),pop=document.getElementById('pop');
+  function draw(){
+    el.innerHTML='';
+    stack.forEach(function(i,k){
+      var d=document.createElement('div');
+      d.className='card'+(k===stack.length-1?' top':'');
+      d.innerHTML=items[i][0]+'<small>'+items[i][1]+(k===stack.length-1?'  ← top':'')+'</small>';
+      el.appendChild(d);
+    });
+    push.disabled=added.length>=items.length||removed.length>0;
+    pop.disabled=!stack.length;
+    document.getElementById('added').textContent=added.join(', ')||'—';
+    document.getElementById('removed').textContent=removed.join(', ')||'—';
+  }
+  push.onclick=function(){
+    var i=added.length;
+    if(i>=items.length||removed.length)return;
+    stack.push(i);added.push(items[i][0]);
+    msg.textContent=items[i][0]+' is pushed on top. Every item below it is now suspended.';
+    draw();
+  };
+  pop.onclick=function(){
+    var i=stack[stack.length-1];if(i===undefined)return;
+    var top=el.lastElementChild;
+    top.classList.add('leaving');
+    setTimeout(function(){
+      stack.pop();removed.push(items[i][0]);
+      msg.textContent=i===0?'A is evaluated: that is the final answer.':items[i][0]+' is evaluated, and its value goes to '+items[i-1][0]+', the item right beneath it.';
+      draw();
+    },300);
+    pop.disabled=push.disabled=true;
+  };
+  document.getElementById('reset').onclick=function(){stack=[];added=[];removed=[];msg.textContent='Press Push to add the first pending computation.';draw()};
+  draw();
+})();
+</script>
+</body>
+</html>

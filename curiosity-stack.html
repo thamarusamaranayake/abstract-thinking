@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Curiosity Is a Stack</title>
+<meta name="claude:search" content="A 50-second animated explainer showing how nested curiosity works like a stack data structure. A student pauses reading to investigate Concepts A, B and C, then returns in reverse order, illustrating Last In, First Out (LIFO). Minimalist educational motion graphics on a warm off-white background.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--page:#ece6d9;--ink:#2d3142;--amber:#f0a53a;--green:#3bb273;--blue:#4f7cac;--paper:#faf6ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#1b1a18}}
+:root[data-theme="dark"]{--page:#1b1a18}
+html,body{height:100%;margin:0}
+body{background:var(--page);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Inter,"Segoe UI",system-ui,sans-serif;gap:10px}
+#stage{position:relative;width:min(100vw,calc((100vh - 60px)*16/9));aspect-ratio:16/9;container-type:size;overflow:hidden;color:var(--ink);background:radial-gradient(ellipse at 70% 20%,#fffdf6 0%,#faf6ee 45%,#f1ead9 100%);border-radius:.8cqw}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;pointer-events:none}
+.scene.show{opacity:1}
+svg{width:100%;height:100%;display:block}
+#chip{position:absolute;left:2.4cqw;top:2cqw;font-size:1.2cqw;letter-spacing:.18em;text-transform:uppercase;color:#9a8f78;transition:opacity .4s}
+#cap{position:absolute;left:50%;bottom:2.4cqw;transform:translateX(-50%);width:80cqw;text-align:center;font-size:1.9cqw;line-height:1.35;transition:opacity .3s}
+#barw{position:absolute;left:0;right:0;bottom:0;height:.45cqw;background:rgba(0,0,0,.06)}
+#bar{height:100%;width:0;background:var(--amber)}
+/* desk */
+#zg{transform-origin:800px 620px;transition:transform 1.7s cubic-bezier(.6,0,.3,1)}
+#desk.z #zg{transform:scale(2.6)}
+.hlr{opacity:0;transition:opacity .6s}
+#desk.hl .hlr{opacity:1}
+.qm{opacity:0;transform:translateY(20px) scale(.6);transform-box:fill-box;transform-origin:center;transition:all .6s cubic-bezier(.3,1.6,.5,1)}
+#desk.q .qm{opacity:1;transform:none}
+.bmk{transform:translateY(-70px);opacity:0;transition:all .9s ease}
+#desk.bm .bmk{transform:none;opacity:1}
+#desk.bmoff .bmk{transform:translateY(-90px);opacity:0}
+.ms{opacity:0;transition:opacity .5s}.mn{transition:opacity .5s}
+#desk.smile .ms{opacity:1}#desk.smile .mn{opacity:0}
+/* stack */
+.card{position:absolute;left:50%;bottom:calc(9cqw + var(--i)*10.2cqw);width:38cqw;height:9cqw;box-sizing:border-box;padding:0 2cqw;display:flex;align-items:center;justify-content:space-between;background:#efe9dc;border:.2cqw solid #e0d8c6;border-radius:1.2cqw;opacity:0;transform:translate(-50%,-7cqw) scale(.96);transition:all .85s cubic-bezier(.3,.9,.3,1)}
+.card.in{opacity:.5;transform:translate(-50%,0)}
+.card.active{opacity:1;background:#fff;border-color:var(--amber);box-shadow:0 0 3.2cqw rgba(240,165,58,.55),0 .6cqw 1.6cqw rgba(0,0,0,.08)}
+.card.done{border-color:var(--green);box-shadow:0 0 3.2cqw rgba(59,178,115,.5)}
+.card.out{opacity:0;transform:translate(-50%,-6cqw) scale(1.05)}
+.ti b{display:block;font-size:2.3cqw}.ti small{display:block;font-size:1.3cqw;color:#8a8168;margin-top:.3cqw;max-height:2cqw;transition:all .8s}
+#stack.abstract .ti small{max-height:0;opacity:0;margin:0}
+.st{font-size:1.25cqw;font-weight:600;padding:.5cqw 1cqw;border-radius:2cqw;background:rgba(0,0,0,.06);color:#7b725c;max-width:14cqw;text-align:center}
+.card.active .st{background:var(--amber);color:#fff}
+.card.done .st{background:var(--green)}
+.ck{position:absolute;left:-1.4cqw;top:-1.4cqw;width:3.2cqw;height:3.2cqw;border-radius:50%;background:var(--green);color:#fff;font-size:2cqw;line-height:3.2cqw;text-align:center;transform:scale(0);transition:transform .5s cubic-bezier(.3,1.8,.5,1)}
+.card.done .ck{transform:scale(1)}
+.tag{position:absolute;left:calc(100% + 1.4cqw);top:50%;transform:translateY(-50%);width:15cqw;font-size:1.4cqw;font-weight:700;color:var(--amber)}
+#bulb{position:absolute;left:13cqw;width:7cqw;opacity:0;filter:drop-shadow(0 0 1.6cqw #ffd76a)}
+#bulb.on{animation:bu 2.3s ease forwards}
+@keyframes bu{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:scale(1.12)}35%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+/* final */
+.f{opacity:0;transition:opacity .7s}.f.on{opacity:1}
+.flow{fill:none;stroke:var(--amber);stroke-width:5;stroke-linecap:round;opacity:0;transition:opacity .6s}
+.flow.on{opacity:1;stroke-dasharray:16 12;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-28}}
+#rp{border:0;background:var(--ink);color:#fff;border-radius:99px;padding:8px 18px;font:600 14px system-ui;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="stage">
+ <!-- Desk scene -->
+ <div class="scene show" id="deskw">
+ <svg id="desk" viewBox="0 0 1600 900">
+  <defs><radialGradient id="lamp"><stop offset="0" stop-color="#ffe8b0" stop-opacity=".8"/><stop offset="1" stop-color="#ffe8b0" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="1180" cy="330" r="380" fill="url(#lamp)"/>
+  <g id="zg">
+   <rect x="300" y="640" width="1000" height="30" rx="8" fill="#c9a27a"/>
+   <rect x="360" y="670" width="24" height="230" fill="#b88f66"/><rect x="1216" y="670" width="24" height="230" fill="#b88f66"/>
+   <rect x="680" y="430" width="240" height="230" rx="60" fill="#5b7fa6"/>
+   <circle cx="800" cy="340" r="72" fill="#f1c9a5"/>
+   <path d="M726 338a74 74 0 0 1 148 0q-60-38-148 0z" fill="#4a3728"/>
+   <circle cx="775" cy="356" r="5" fill="#2d3142"/><circle cx="825" cy="356" r="5" fill="#2d3142"/>
+   <path class="mn" d="M784 388q16 5 32 0" stroke="#2d3142" stroke-width="4" fill="none" stroke-linecap="round"/>
+   <path class="ms" d="M776 380q24 24 48 0" stroke="#2d3142" stroke-width="4" fill="none" stroke-linecap="round"/>
+   <path d="M705 480L712 615M895 480L888 615" stroke="#5b7fa6" stroke-width="46" stroke-linecap="round"/>
+   <rect x="615" y="588" width="370" height="62" rx="6" fill="#d9c7a3"/>
+   <rect x="620" y="584" width="178" height="62" rx="4" fill="#fff"/><rect x="802" y="584" width="178" height="62" rx="4" fill="#fffdf6"/>
+   <g fill="#d6d0c2"><rect x="632" y="594" width="150" height="4"/><rect x="632" y="606" width="130" height="4"/><rect x="632" y="618" width="150" height="4"/><rect x="632" y="630" width="110" height="4"/><rect x="814" y="594" width="150" height="4"/></g>
+   <text x="814" y="612" font-size="11" fill="#555">…the cell relies on</text>
+   <rect class="hlr" x="811" y="617" width="76" height="17" rx="3" fill="#ffd76a"/>
+   <text x="814" y="630" font-size="12" font-weight="700" fill="#2d3142">Concept A</text>
+   <rect x="814" y="640" width="120" height="3" fill="#d6d0c2"/>
+   <rect class="bmk" x="950" y="556" width="14" height="62" fill="#e4572e"/>
+   <circle cx="715" cy="625" r="20" fill="#f1c9a5"/><circle cx="885" cy="625" r="20" fill="#f1c9a5"/>
+   <text class="qm" x="800" y="250" font-size="110" font-weight="700" text-anchor="middle" fill="#f0a53a">?</text>
+  </g>
+ </svg></div>
+ <!-- Stack scene -->
+ <div class="scene" id="stack">
+  <svg id="bulb" viewBox="0 0 60 80" style="bottom:20cqw"><circle cx="30" cy="30" r="22" fill="#ffd76a"/><rect x="21" y="50" width="18" height="12" rx="3" fill="#9a8f78"/><rect x="23" y="64" width="14" height="6" rx="3" fill="#9a8f78"/></svg>
+ </div>
+ <!-- Final scene -->
+ <div class="scene" id="final">
+ <svg viewBox="0 0 1600 900">
+  <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4 0 8z" fill="#f0a53a"/></marker></defs>
+  <text class="f" id="l1" x="800" y="150" text-anchor="middle" font-size="30" fill="#8a8168">Beginning · order investigations started</text>
+  <text class="f" id="l2" x="800" y="405" text-anchor="middle" font-size="30" fill="#8a8168">Completion · order investigations finished</text>
+  <g font-size="30" font-weight="700" text-anchor="middle">
+   <g class="f" id="a1"><rect x="375" y="180" width="150" height="80" rx="16" fill="#e4edf6" stroke="#4f7cac" stroke-width="3"/><text x="450" y="230" fill="#2d3142">A</text></g>
+   <g class="f" id="a2"><rect x="725" y="180" width="150" height="80" rx="16" fill="#e4edf6" stroke="#4f7cac" stroke-width="3"/><text x="800" y="230" fill="#2d3142">B</text></g>
+   <g class="f" id="a3"><rect x="1075" y="180" width="150" height="80" rx="16" fill="#e4edf6" stroke="#4f7cac" stroke-width="3"/><text x="1150" y="230" fill="#2d3142">C</text></g>
+   <g class="f" id="b1"><rect x="375" y="430" width="150" height="80" rx="16" fill="#e2f3ea" stroke="#3bb273" stroke-width="3"/><text x="450" y="480" fill="#2d3142">C</text></g>
+   <g class="f" id="b2"><rect x="725" y="430" width="150" height="80" rx="16" fill="#e2f3ea" stroke="#3bb273" stroke-width="3"/><text x="800" y="480" fill="#2d3142">B</text></g>
+   <g class="f" id="b3"><rect x="1075" y="430" width="150" height="80" rx="16" fill="#e2f3ea" stroke="#3bb273" stroke-width="3"/><text x="1150" y="480" fill="#2d3142">A</text></g>
+  </g>
+  <g class="f" id="ar1" font-size="44" fill="#4f7cac" text-anchor="middle"><text x="625" y="235">→</text><text x="975" y="235">→</text></g>
+  <g class="f" id="ar2" font-size="44" fill="#3bb273" text-anchor="middle"><text x="625" y="485">→</text><text x="975" y="485">→</text></g>
+  <path class="flow" id="w1" d="M450 266L1150 424" marker-end="url(#ah)"/>
+  <path class="flow" id="w2" d="M800 266L800 424" marker-end="url(#ah)"/>
+  <path class="flow" id="w3" d="M1150 266L450 424" marker-end="url(#ah)"/>
+  <text class="f" id="rv" x="1330" y="350" font-size="28" font-style="italic" fill="#f0a53a">order reversed</text>
+  <text class="f" id="lifo" x="800" y="640" text-anchor="middle" font-size="78" font-weight="800" fill="#2d3142">Last In, First Out (LIFO)</text>
+  <text class="f" id="sub" x="800" y="710" text-anchor="middle" font-size="30" fill="#6b6350">The Stack — An abstract structure hidden within everyday thinking.</text>
+ </svg></div>
+ <div id="chip"></div><div id="cap"></div>
+ <div id="barw"><div id="bar"></div></div>
+</div>
+<button id="rp">↻ Replay</button>
+<script>
+const $=s=>document.querySelector(s),stage=$('#stage'),desk=$('#desk'),deskw=$('#deskw'),stack=$('#stack'),fin=$('#final'),cap=$('#cap'),chip=$('#chip'),bulb=$('#bulb'),bar=$('#bar');
+const D=[['book','Original Book','Paused at page 42','Reading about cells…'],['A','Concept A','Paused: needs Concept B','builds on Concept B…'],['B','Concept B','Paused: needs Concept C','relies on Concept C…'],['C','Concept C','','The core idea']];
+const cards={};
+function build(){stack.querySelectorAll('.card').forEach(e=>e.remove());D.forEach((d,i)=>{const e=document.createElement('div');e.className='card';e.style.setProperty('--i',i);e.innerHTML=`<div class="ck">✓</div><div class="ti"><b>${d[1]}</b><small>${d[3]}</small></div><span class="st"></span><span class="tag"></span>`;stack.appendChild(e);cards[d[0]]=e;});}
+function setSt(id,s){const e=cards[id],d=D.find(x=>x[0]==id);e.classList.remove('active','susp');e.classList.add('in',s);e.querySelector('.st').textContent=s=='active'?'Currently investigating':d[2];e.querySelector('.tag').textContent=s=='active'?'◀ TOP':'';}
+const push=(id,prev)=>{if(prev)setSt(prev,'susp');setSt(id,'active')};
+const note=(id,t)=>{cards[id].querySelector('.tag').textContent=t};
+function done(id){const i=D.findIndex(x=>x[0]==id);cards[id].classList.add('done');cards[id].querySelector('.st').textContent='Understood';bulb.style.bottom=(9.6+i*10.2)+'cqw';bulb.classList.remove('on');void bulb.getBBox;bulb.style.animation='none';void bulb.offsetWidth;bulb.style.animation='';bulb.classList.add('on');}
+function pop(id,next){cards[id].classList.add('out');cards[id].querySelector('.tag').textContent='';if(next)setSt(next,'active');}
+const say=t=>{cap.style.opacity=0;setTimeout(()=>{cap.textContent=t;cap.style.opacity=1},280)};
+const sc=t=>{chip.textContent=t};
+const on=(...ids)=>ids.forEach(i=>document.getElementById(i).classList.add('on'));
+const cls=(el,c,a=true)=>el.classList.toggle(c,a);
+const E=[
+[0.2,()=>{sc('1 · The beginning');say('A student reads, absorbed in a book.')}],
+[2,()=>cls(desk,'z')],
+[3.6,()=>{cls(desk,'hl');say('An unfamiliar term appears: Concept A.')}],
+[5.2,()=>cls(desk,'z',false)],
+[5.7,()=>{cls(desk,'q');say('Curiosity sparks a question.')}],
+[6.6,()=>{cls(desk,'bm');say('A bookmark saves the reading position. The book is suspended.')}],
+[8,()=>{cls(deskw,'show',false);cls(stack,'show');sc('2 · Going deeper');push('book');setSt('book','susp');say('The book waits, its state preserved.')}],
+[9,()=>{push('A','book');say('Investigating Concept A…')}],
+[12,()=>{push('B','A');say('Concept A mentions Concept B. A is suspended; B opens on top.')}],
+[15,()=>{push('C','B');say('Concept B needs Concept C. Another document goes on top.')}],
+[18,()=>{cls(stack,'abstract');say('Unfinished investigations form a stack. Only the top card is active.')}],
+[21.5,()=>{sc('3 · Reaching understanding');done('C');say('Concept C is understood!')}],
+[24,()=>{pop('C','B');note('B','Most recent → resume here');note('book','✕ not the book yet');say('Return to the most recently suspended investigation, not the original book.')}],
+[27.5,()=>{sc('4 · Returning through the layers');note('book','');done('B');say('With C understood, Concept B makes sense.')}],
+[30,()=>{pop('B','A');say('Concept A becomes active again.')}],
+[32,()=>{done('A');say('Using B’s knowledge, Concept A is understood.')}],
+[34,()=>{pop('A','book');sc('5 · Returning to the beginning');say('Completed in reverse order: C, then B, then A. Never from the middle.')}],
+[36.3,()=>{cls(deskw,'show');cls(desk,'z',false);cls(desk,'q',false);say('The original book is all that remains.')}],
+[37.4,()=>{cls(stack,'show',false);cls(desk,'bmoff');say('The bookmark comes out…')}],
+[38.7,()=>{cls(desk,'smile');say('…and reading continues, with a confident smile.')}],
+[41,()=>{cls(deskw,'show',false);cls(fin,'show');sc('6 · The abstract idea');say('')}],
+[41.6,()=>on('l1','a1')],[42.3,()=>on('ar1','a2')],[43,()=>on('a3')],
+[44,()=>on('l2','b1')],[44.7,()=>on('ar2','b2')],[45.4,()=>on('b3')],
+[46.4,()=>on('w1','w2','w3','rv')],
+[48,()=>on('lifo')],[49.2,()=>on('sub')]
+];
+const END=51;let t0,fi,raf;
+function reset(){cancelAnimationFrame(raf);build();desk.setAttribute('class','');stack.className='scene';stack.id='stack';deskw.className='scene show';fin.className='scene';document.querySelectorAll('.f,.flow').forEach(e=>e.classList.remove('on'));cap.textContent='';chip.textContent='';bulb.classList.remove('on');bar.style.width=0;}
+function run(){reset();fi=0;t0=performance.now();loop()}
+function loop(){const el=(performance.now()-t0)/1000;while(fi<E.length&&E[fi][0]<=el)E[fi++][1]();bar.style.width=Math.min(100,el/END*100)+'%';if(el<END)raf=requestAnimationFrame(loop)}
+$('#rp').onclick=run;run();
+</script>
+</body>
+</html>
