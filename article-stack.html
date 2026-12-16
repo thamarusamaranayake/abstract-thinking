@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="icon" type="image/png" href="favicon.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Stack: A Structure Hidden in Everyday Thinking — abstract thinking</title>
@@ -127,6 +126,38 @@ footer{margin-top:90px;padding:48px 0 56px;border-top:1px solid var(--line);font
 .contact a:hover{border-color:var(--a1);color:var(--ink)}
 @media (max-width:560px){nav{display:none}}
 @media (prefers-reduced-motion:reduce){.dstk .card,.dstk .card.leaving{animation:none}}
+.article-likes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1.25rem;
+  margin-top: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+.reader-total::before { content: "●"; color: var(--a1); margin-right: .5rem; }
+
+.article-likes .iine-button {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 44px;
+  padding: .55rem 1.1rem;
+  font: 600 1rem var(--sans);
+  color: var(--ink);
+  background: transparent;
+  border: 1.5px solid var(--a1);
+  border-radius: 2rem;
+  cursor: pointer;
+}
+.article-likes .iine-button:empty { display: none; }
+.article-likes .iine-button:hover,
+.article-likes .clicked { background: color-mix(in srgb, var(--a1) 20%, transparent); }
+.article-likes .icon { display: inline-flex; }
+.article-likes svg { width: 1.25rem; height: 1.25rem; }
+.article-likes .clicked svg { fill: var(--a1); }
+.article-likes .counter::before { content: "Like · "; }
+.article-likes .clicked .counter::before { content: "Liked · "; }
+
 /* references */
 .references{margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
 .references ol{padding-left:1.5rem;margin:0}
@@ -264,6 +295,12 @@ footer{margin-top:90px;padding:48px 0 56px;border-top:1px solid var(--line);font
   <div class="col prose">
     <div class="callout"><p>A stack lets us add and remove items at the same end, called the <span class="mark"><strong>top</strong></span>.</p></div>
   </div>
+  <div class="col article-likes">
+    <span class="reader-total" id="reader-total" role="status" hidden></span>
+    <button type="button" class="iine-button" data-icon="heart"
+            aria-label="Like this article" aria-hidden="true"></button>
+  </div>
+
   <section class="col prose references" id="references">
     <h2>References</h2>
     <ol>
@@ -343,5 +380,25 @@ footer{margin-top:90px;padding:48px 0 56px;border-top:1px solid var(--line);font
   draw();
 })();
 </script>
+<script>
+async function displayReaders() {
+  if (!['http:', 'https:'].includes(location.protocol)) return;
+  const endpoint = new URL('https://counterapi.com/api/' + location.hostname + '/view/abstract-thinking-stack');
+  endpoint.searchParams.set('unique', 'true');
+  try {
+    const response = await fetch(endpoint, {cache: 'no-store', credentials: 'omit'});
+    if (!response.ok) return;
+    const {value} = await response.json();
+    if (!Number.isSafeInteger(value) || value < 0) return;
+    const total = document.getElementById('reader-total');
+    total.textContent = 'Total readers · ' + value.toLocaleString('en');
+    total.hidden = false;
+  } catch {
+    // Leave the count hidden when the service is unavailable.
+  }
+}
+displayReaders();
+</script>
+<script src="https://cdn.jsdelivr.net/gh/welpo/iine@main/iine.mini.js" defer></script>
 </body>
 </html>
