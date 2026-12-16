@@ -166,6 +166,9 @@ footer{margin-top:90px;padding:48px 0 56px;border-top:1px solid var(--line);font
 .references li+li{margin-top:.75rem}
 .references a{text-underline-offset:.2em}
 
+.comments { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line); }
+.comments p { font-size: .95rem; margin: 0 0 1rem; }
+.comments .utterances { max-width: 100%; }
 </style>
 </head>
 <body>
@@ -316,6 +319,44 @@ footer{margin-top:90px;padding:48px 0 56px;border-top:1px solid var(--line);font
         (2nd ed.). MIT Press.
       </li>
     </ol>
+  </section>
+  <section class="col comments" id="comments" aria-labelledby="comments-heading">
+    <h2 id="comments-heading">Comments</h2>
+    <p>Sign in with GitHub to leave a public comment.</p>
+    <noscript>Enable JavaScript to load the discussion.</noscript>
+    <script>
+      (() => {
+        const section = document.getElementById('comments');
+        const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+        function commentTheme() {
+          const mode = document.documentElement.dataset.theme;
+          return 'github-' + (mode || (systemTheme.matches ? 'dark' : 'light'));
+        }
+
+        function updateTheme() {
+          const frame = section.querySelector('iframe');
+          frame?.contentWindow?.postMessage(
+            {type: 'set-theme', theme: commentTheme()}, 'https://utteranc.es'
+          );
+        }
+
+        const widget = document.createElement('script');
+        widget.src = 'https://utteranc.es/client.js';
+        widget.setAttribute('repo', 'thamarusamaranayake/abstract-thinking');
+        widget.setAttribute('issue-term', 'pathname');
+        widget.setAttribute('theme', commentTheme());
+        widget.crossOrigin = 'anonymous';
+        widget.async = true;
+        widget.onerror = () => {
+          section.querySelector('p').textContent = 'Comments could not load. Please refresh to try again.';
+        };
+        section.append(widget);
+        new MutationObserver(updateTheme).observe(document.documentElement, {
+          attributes: true, attributeFilter: ['data-theme']
+        });
+        systemTheme.addEventListener('change', updateTheme);
+      })();
+    </script>
   </section>
 </article>
 </main>
