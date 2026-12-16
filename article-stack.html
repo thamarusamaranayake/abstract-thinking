@@ -130,8 +130,9 @@ footer{margin-top:90px;padding:48px 0 56px;border-top:1px solid var(--line);font
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .75rem 1.25rem;
-  margin-top: 2rem;
+  gap: .65rem 1.5rem;
+  margin-top: 1rem;
+  font-size: .95rem;
   font-variant-numeric: tabular-nums;
 }
 .reader-total::before { content: "●"; color: var(--a1); margin-right: .5rem; }
@@ -193,6 +194,11 @@ footer{margin-top:90px;padding:48px 0 56px;border-top:1px solid var(--line);font
     <h1>The Stack: A Structure Hidden in Everyday Thinking</h1>
     <p class="sub">Two ordinary situations, one hidden rule.</p>
     <div class="meta"><b>Thamaru Samaranayake</b> · December 2026 · 7 min read</div>
+    <div class="article-likes">
+      <span class="reader-total" id="reader-total" role="status" hidden></span>
+      <button type="button" class="iine-button" data-icon="heart"
+              aria-label="Like this article" aria-hidden="true"></button>
+    </div>
   </div>
 
   <div class="col prose">
@@ -295,12 +301,6 @@ footer{margin-top:90px;padding:48px 0 56px;border-top:1px solid var(--line);font
   <div class="col prose">
     <div class="callout"><p>A stack lets us add and remove items at the same end, called the <span class="mark"><strong>top</strong></span>.</p></div>
   </div>
-  <div class="col article-likes">
-    <span class="reader-total" id="reader-total" role="status" hidden></span>
-    <button type="button" class="iine-button" data-icon="heart"
-            aria-label="Like this article" aria-hidden="true"></button>
-  </div>
-
   <section class="col prose references" id="references">
     <h2>References</h2>
     <ol>
